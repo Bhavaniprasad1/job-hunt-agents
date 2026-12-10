@@ -4,12 +4,15 @@ from pathlib import Path
 import pytest
 from docx import Document
 
+from jobhunt import sources
 from jobhunt.agents import scout
-from jobhunt.config import Board, load_config
+from jobhunt.config import load_config
+from jobhunt.sources import Posting, Site, SiteRegistry, site_from_url
 from jobhunt.tracker import Tracker
 
 EXAMPLE = Path(__file__).parents[1] / "config" / "candidate.example.toml"
 STRONG = "Python FastAPI React TypeScript LLM RAG LangChain LangGraph AWS Lambda Docker Kubernetes PostgreSQL. We sponsor visas."
+TODAY = dt.date.today()
 
 
 @pytest.fixture
@@ -19,20 +22,78 @@ def cfg(tmp_path):
     return c
 
 
-def test_scout_filters_and_adds(cfg, monkeypatch):
-    posts = [
-        scout.Posting("Acme", "AI Engineer", "New York, NY", "https://a/1", STRONG, "greenhouse", dt.date.today()),
-        scout.Posting("Acme", "AI Engineer II", "London, UK", "https://a/2", STRONG, "greenhouse", dt.date.today()),
-        scout.Posting("Acme", "GenAI Engineer", "Remote - US", "https://a/3", STRONG + " Must be a U.S. citizen.", "greenhouse", dt.date.today()),
-        scout.Posting("Acme", "Sales Manager", "Austin, TX", "https://a/4", STRONG, "greenhouse", dt.date.today()),
+@pytest.mark.parametrize("url,expected", [
+    ("https://walmart.wd5.myworkdayjobs.com/en-US/WalmartExternal/job/Bentonville-AR/Software-Engineer-III_R-123",
+     Site("workday", "walmart/WalmartExternal", host="walmart.wd5.myworkdayjobs.com")),
+    ("https://cvshealth.wd1.myworkdayjobs.com/CVS_Health_Careers/job/x", Site("workday", "cvshealth/CVS_Health_Careers", host="cvshealth.wd1.myworkdayjobs.com")),
+    ("https://job-boards.greenhouse.io/stripe/jobs/123", Site("greenhouse", "stripe")),
+    ("https://jobs.lever.co/acme/abc-123", Site("lever", "acme")),
+    ("https://jobs.ashbyhq.com/Ramp/xyz", Site("ashby", "Ramp")),
+    ("https://www.linkedin.com/jobs/view/123", None),
+])
+def test_site_from_url(url, expected):
+    assert site_from_url(url) == expected
+
+
+def test_is_us():
+    assert scout.is_us("Bentonville, AR") and scout.is_us("Remote - US") and scout.is_us("New York, NY")
+    assert not scout.is_us("Toronto, ON, Canada") and not scout.is_us("Bengaluru, India")
+
+
+def test_scout_searches_by_role_and_learns_sites(cfg, monkeypatch):
+    search_hits = [
+        Posting("Walmart", "Senior AI Engineer", "Bentonville, AR",
+                "https://walmart.wd5.myworkdayjobs.com/en-US/WalmartExternal/job/AI_R-1", STRONG, "workday", TODAY, source="jsearch"),
+        Posting("Acme", "AI Engineer", "London, UK", "https://jobs.lever.co/acme/1", STRONG, "lever", TODAY, source="jsearch"),
+        Posting("Defense Co", "GenAI Engineer", "Remote - US", "https://x.com/3", STRONG + " Must be a U.S. citizen.", "other", TODAY, source="jsearch"),
+        Posting("Coffee Co", "Barista", "Seattle, WA", "https://x.com/4", STRONG, "other", TODAY, source="jsearch"),
     ]
-    monkeypatch.setitem(scout.FETCHERS, "greenhouse", lambda b: posts)
-    cfg.boards = [Board("Acme", "greenhouse", "acme")]
+    workday_hits = [Posting("Walmart", "Software Engineer III, GenAI", "Sunnyvale, CA",
+                            "https://walmart.wd5.myworkdayjobs.com/WalmartExternal/job/2", STRONG, "workday", TODAY, source="workday")]
+    calls = {"jsearch": 0}
+
+    def fake_jsearch(title, age):
+        calls["jsearch"] += 1
+        return search_hits if calls["jsearch"] == 1 else []
+
+    monkeypatch.setattr(sources, "jsearch", fake_jsearch)
+    monkeypatch.setattr(sources, "adzuna", lambda title, age: [])
+    monkeypatch.setattr(sources, "read_site", lambda site, titles: workday_hits if site.platform == "workday" else [])
     t = Tracker(cfg.tracker_path)
     out = scout.run(cfg, t)
-    assert out["added"] == 1
+    assert out["added"] == 2                       # Walmart from search + Walmart from its Workday site
+    assert out["new_career_sites"] == 2            # Walmart Workday + Acme Lever learned
     assert out["skipped"] == {"outside the US": 1, "US citizens only": 1}
-    assert scout.run(cfg, t)["added"] == 0  # no duplicates
+    assert {j["Company"] for j in t.jobs()} == {"Walmart"}
+    assert len(SiteRegistry(cfg.work_folder / "discovered_boards.json")) == 2
+    assert scout.run(cfg, t)["added"] == 0         # nothing added twice
+
+
+def test_workday_reader(monkeypatch):
+    class R:
+        def __init__(self, data, code=200): self._d, self.status_code = data, code
+        def json(self): return self._d
+        def raise_for_status(self): pass
+
+    def post(url, json, headers, timeout):
+        assert url == "https://walmart.wd5.myworkdayjobs.com/wday/cxs/walmart/WalmartExternal/jobs"
+        return R({"jobPostings": [{"title": "AI Engineer", "externalPath": "/job/Bentonville/AI-Engineer_R-1", "postedOn": "Posted 3 Days Ago"}]})
+
+    def get(url, headers, timeout):
+        return R({"jobPostingInfo": {"title": "AI Engineer", "location": "Bentonville, AR", "jobDescription": "<p>Python, LLM</p>",
+                                     "timeType": "Full time", "startDate": str(TODAY),
+                                     "externalUrl": "https://walmart.wd5.myworkdayjobs.com/WalmartExternal/job/Bentonville/AI-Engineer_R-1"}})
+
+    monkeypatch.setattr(sources.requests, "post", post)
+    monkeypatch.setattr(sources.requests, "get", get)
+    site = Site("workday", "walmart/WalmartExternal", host="walmart.wd5.myworkdayjobs.com", company="Walmart")
+    jobs = sources.workday(site, ["AI Engineer", "Python Developer"])
+    assert len(jobs) == 1 and jobs[0].company == "Walmart" and "Python" in jobs[0].description and jobs[0].full_time
+
+
+def test_jsearch_without_key_returns_nothing(monkeypatch):
+    monkeypatch.delenv("JSEARCH_API_KEY", raising=False)
+    assert sources.jsearch("AI Engineer") == []
 
 
 FORM = """<html><body><form>

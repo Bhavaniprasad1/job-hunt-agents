@@ -30,18 +30,27 @@ daily_target = 50
 max_years_required = 8
 country = "United States"
 
-# Companies whose public job boards the Scout reads directly.
-# board = the company's slug on that platform (the part of the URL after the domain).
-[[search.boards]]
-company = "Example Co"
-platform = "greenhouse"   # greenhouse | lever | ashby
-board = "exampleco"
+# No company list is needed: Scout searches every target title across the US through
+# JSearch and Adzuna (set JSEARCH_API_KEY, ADZUNA_APP_ID, ADZUNA_APP_KEY) and learns each
+# company career site it finds (Workday, Greenhouse, Lever, Ashby) on its own.
+#
+# Optional: career sites you want checked on every run anyway.
+# [[search.boards]]
+# company = "Walmart"
+# platform = "workday"                      # workday | greenhouse | lever | ashby
+# board = "walmart/WalmartExternal"         # Workday: tenant/site from the careers URL
+# host = "walmart.wd5.myworkdayjobs.com"    # Workday only
+#
+# [[search.boards]]
+# company = "Stripe"
+# platform = "greenhouse"
+# board = "stripe"                          # from boards.greenhouse.io/stripe
 
 [answers]
 authorized_now = "Yes"
 sponsorship_now_or_future = "Yes"
 sponsorship_now_only = "No"
-visa = "F-1 STEM OPT (EAD), valid until March 2028"
+visa = "Your visa type and end date"
 salary_when_range_posted = "midpoint"     # midpoint of the posted range
 salary_when_none_posted = 120000
 salary_note = "negotiable"

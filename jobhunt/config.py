@@ -15,6 +15,7 @@ class Board:
     company: str
     platform: str
     board: str
+    host: str = ""   # Workday only, e.g. walmart.wd5.myworkdayjobs.com
 
 
 @dataclass

@@ -4,7 +4,7 @@ Three agents that run a full-time job search for you, every day, and report into
 
 | Agent | What it does | Code | Docs |
 |---|---|---|---|
-| **Scout** | Reads company job boards (Greenhouse, Lever, Ashby), scores each posting against your skills, drops roles that cannot work for you (clearance, citizens only, no sponsorship, export control, contract only), and adds strong matches to the tracker | `jobhunt/agents/scout.py` | [docs/scout.md](docs/scout.md) |
+| **Scout** | Searches the whole US by role (JSearch / Google for Jobs and Adzuna), learns each company's career site (Workday, Greenhouse, Lever, Ashby) on its own, scores each posting against your skills, drops roles that cannot work for you (clearance, citizens only, no sponsorship, export control, contract only), and adds strong matches to the tracker | `jobhunt/agents/scout.py` | [docs/scout.md](docs/scout.md) |
 | **Artist** | Tailors your resume and writes a cover letter for each job, opens the application as a guest, fills every question from your saved answers, uploads the files and submits | `jobhunt/agents/artist.py` | [docs/artist.md](docs/artist.md) |
 | **Radar** | Reads Gmail for confirmations, assessments, recruiter replies, interviews, rejections and bills due, updates each job's outcome and flags what needs you | `jobhunt/agents/radar.py` | [docs/radar.md](docs/radar.md) |
 
@@ -50,7 +50,7 @@ python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-**4. Create your profile.** Copy `config/candidate.example.toml` to `config/candidate.toml` and fill in every section: your details, skills, target titles, the companies to watch under `[[search.boards]]`, and your **standard answers** (work authorization, sponsorship, salary, relocation, EEO). `candidate.toml` is git-ignored, so your details never get pushed.
+**4. Create your profile.** Copy `config/candidate.example.toml` to `config/candidate.toml` and fill in every section: your details, skills, target titles, and your **standard answers** (work authorization, sponsorship, salary, relocation, EEO). `candidate.toml` is git-ignored, so your details never get pushed.
 
 **5. Add your Claude API key** (used to tailor resumes and write cover letters). Get one at console.anthropic.com, then:
 ```
@@ -58,29 +58,36 @@ setx ANTHROPIC_API_KEY "sk-ant-..."        (Windows, then open a new terminal)
 export ANTHROPIC_API_KEY="sk-ant-..."      (Mac / Linux)
 ```
 
-**6. Create the work folder and tracker.**
+**6. Add the job search keys** (free plans) so Scout can search the whole US by role. Steps in [docs/scout.md](docs/scout.md#api-keys-free-plans).
+```
+setx JSEARCH_API_KEY "..."
+setx ADZUNA_APP_ID "..."
+setx ADZUNA_APP_KEY "..."
+```
+
+**7. Create the work folder and tracker.**
 ```
 python -m jobhunt init
 ```
 Then put your master resume (.docx) at the path it prints, for example `Desktop\Claude Agent Work\Master\Resume.docx`.
 
-**7. Connect Gmail (read-only).** In Google Cloud Console, create a project, enable the **Gmail API**, create an **OAuth client ID** of type **Desktop app**, download it as `config/credentials.json`, then run:
+**8. Connect Gmail (read-only).** In Google Cloud Console, create a project, enable the **Gmail API**, create an **OAuth client ID** of type **Desktop app**, download it as `config/credentials.json`, then run:
 ```
 python -m jobhunt email
 ```
 A browser window asks you to sign in once; the token is saved to `config/token.json` (git-ignored).
 
-**8. Sign in to portals once.** Run `python -m jobhunt apply --limit 1`. The Artist opens its own Chrome window with a saved profile; any portal you sign into there stays signed in for later runs.
+**9. Sign in to portals once.** Run `python -m jobhunt apply --limit 1`. The Artist opens its own Chrome window with a saved profile; any portal you sign into there stays signed in for later runs.
 
-**9. Schedule the daily runs (Windows).**
+**10. Schedule the daily runs (Windows).**
 ```
 powershell -ExecutionPolicy Bypass -File scripts\install_windows_tasks.ps1
 ```
 Remove them any time with the same command plus `-Remove`.
 
-**10. Keep the laptop awake.** Settings → System → Power & battery → **"Make my device sleep after" = Never** when plugged in, and set **closing the lid to "Do nothing"**. A locked or dark screen is fine; sleep stops the runs.
+**11. Keep the laptop awake.** Settings → System → Power & battery → **"Make my device sleep after" = Never** when plugged in, and set **closing the lid to "Do nothing"**. A locked or dark screen is fine; sleep stops the runs.
 
-**11. Open the dashboard.**
+**12. Open the dashboard.**
 ```
 python -m jobhunt dashboard
 ```
@@ -126,6 +133,7 @@ jobhunt/
   dashboard/app.py        Streamlit dashboard
   dashboard/data.py       dashboard numbers
   answers.py              maps form questions to your standard answers
+  sources.py              job search by role, career sites (Workday, Greenhouse, Lever, Ashby), site discovery
   matching.py             scoring, exclusion filters, salary rule
   documents.py            tailored resume and cover letter (Claude API)
   tracker.py              Excel tracker
@@ -143,7 +151,7 @@ Each agent is one file in `jobhunt/agents/`. Run the tests after a change:
 ```
 python -m pytest
 ```
-Common changes: add companies under `[[search.boards]]`, adjust `skills` and `min_match` in your config, add patterns to `EXCLUDE_PATTERNS` in `matching.py`, or teach `answers.py` a new question.
+Common changes: adjust `titles`, `skills` and `min_match` in your config, add patterns to `EXCLUDE_PATTERNS` in `matching.py`, or teach `answers.py` a new question.
 
 ## Claude mode
 
