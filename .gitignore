@@ -1,3 +1,12 @@
 *.docx
 .DS_Store
+config/candidate.toml
 config/candidate.md
+config/credentials.json
+config/token.json
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+*.xlsx
+.browser-profile/

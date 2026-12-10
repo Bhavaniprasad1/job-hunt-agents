@@ -1,0 +1,82 @@
+# Copy to config/candidate.toml and fill in. candidate.toml is git-ignored.
+
+[candidate]
+name = "Your Name"
+email = "you@example.com"
+phone = "555-555-0100"
+linkedin = "https://www.linkedin.com/in/yourname"
+github = "https://github.com/yourname"
+location = "Cleveland, OH"
+master_resume = "Master/Resume.docx"          # relative to [paths].work_folder
+years_experience = 4
+
+[search]
+titles = [
+  "AI Engineer", "GenAI Engineer", "Generative AI Engineer", "Applied AI Engineer",
+  "Agentic AI Engineer", "Full Stack AI Engineer", "Full Stack Engineer",
+  "Python Developer", "Software Engineer", "Machine Learning Engineer",
+]
+# Skills the matcher looks for in each posting. Put your strongest first.
+skills = [
+  "python", "fastapi", "django", "flask", "react", "typescript", "javascript",
+  "genai", "generative ai", "llm", "rag", "langchain", "langgraph", "ai agents",
+  "mcp", "openai", "aws", "lambda", "azure", "pyspark", "kafka", "airflow",
+  "postgresql", "dynamodb", "snowflake", "docker", "kubernetes", "terraform",
+  "machine learning", "nlp", "sql", "rest api", "microservices", "ci/cd",
+]
+min_match = 0.75          # only keep postings at or above this score
+max_age_days = 30
+daily_target = 50
+max_years_required = 8
+country = "United States"
+
+# Companies whose public job boards the Scout reads directly.
+# board = the company's slug on that platform (the part of the URL after the domain).
+[[search.boards]]
+company = "Example Co"
+platform = "greenhouse"   # greenhouse | lever | ashby
+board = "exampleco"
+
+[answers]
+authorized_now = "Yes"
+sponsorship_now_or_future = "Yes"
+sponsorship_now_only = "No"
+visa = "F-1 STEM OPT (EAD), valid until March 2028"
+salary_when_range_posted = "midpoint"     # midpoint of the posted range
+salary_when_none_posted = 120000
+salary_note = "negotiable"
+relocate = "Yes, anywhere in the US"
+work_modes = ["remote", "hybrid", "onsite"]
+gender = "Decline to self-identify"
+hispanic_latino = "Decline to self-identify"
+race = "Decline to self-identify"
+veteran = "I am not a protected veteran"
+disability = "I do not wish to answer"
+
+[resume_rules]
+rules = [
+  "Keep the master resume's format and word length.",
+  "Never change client names or dates.",
+  "No dashes in bullet points.",
+  "Strong professional summary lines.",
+  "Only use experience that is in the master resume; reword and reorder, never invent.",
+]
+
+[paths]
+work_folder = "~/Desktop/Claude Agent Work"
+tracker = "Job_Application_Tracker.xlsx"   # relative to work_folder
+tailored_resumes = "Tailored Resumes"
+cover_letters = "Cover Letters"
+
+[apply]
+auto_submit = true        # submit when every question is answered from this file
+headless = false          # show the browser while applying
+
+[schedule]
+# Times (24h, local time) for scripts/install_windows_tasks.ps1 and `jobhunt schedule`
+morning_round = "06:40"
+morning_check_in = "09:43"
+midday_round = "12:00"
+evening_check_in = "19:38"
+night_round = "21:00"
+round_minutes = { morning_round = 140, midday_round = 180, night_round = 120 }

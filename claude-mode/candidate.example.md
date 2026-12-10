@@ -1,6 +1,6 @@
 # Candidate profile and standard answers
 
-Copy this file to `config/candidate.md` and fill it in. `candidate.md` is git-ignored so personal details never get pushed.
+Copy this file to `config/candidate.md` (repo root) and fill it in. `candidate.md` is git-ignored so personal details never get pushed.
 
 ## Candidate
 
