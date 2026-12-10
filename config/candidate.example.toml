@@ -28,6 +28,7 @@ min_match = 0.75          # only keep postings at or above this score
 max_age_days = 30
 daily_target = 50
 max_years_required = 8
+stretch_years = 2         # roles asking up to years_experience + this count as full fits
 country = "United States"
 
 # No company list is needed: Scout searches every target title across the US on LinkedIn,

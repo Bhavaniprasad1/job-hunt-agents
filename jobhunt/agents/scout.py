@@ -115,7 +115,8 @@ def run(cfg: Config, tracker: Tracker, limit: int | None = None) -> dict:
         if tracker.has_job(p.url, p.company, p.title):
             skip("already tracked"); continue
         m = score_posting(p.description, cfg.skills, int(cfg.candidate.get("years_experience", 0)),
-                          int(cfg.search.get("max_years_required", 8)))
+                          int(cfg.search.get("max_years_required", 8)),
+                          int(cfg.search.get("stretch_years", 2)))
         if not m.ok:
             skip(m.excluded_reason); continue
         if m.score < min_match:

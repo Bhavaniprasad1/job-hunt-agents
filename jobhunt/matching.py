@@ -51,7 +51,7 @@ def skill_present(skill: str, text: str) -> bool:
     return re.search(r"(?<![a-z0-9])" + re.escape(skill) + r"(?![a-z0-9])", text) is not None
 
 
-def score_posting(text: str, skills: list[str], candidate_years: int = 0, max_years: int = 8) -> Match:
+def score_posting(text: str, skills: list[str], candidate_years: int = 0, max_years: int = 8, stretch_years: int = 2) -> Match:
     """Share of the candidate's skills that the posting asks for, weighted to the
     skills the posting actually mentions, minus a penalty for seniority gaps."""
     t = _norm(text)
@@ -61,8 +61,8 @@ def score_posting(text: str, skills: list[str], candidate_years: int = 0, max_ye
     coverage = len(mentioned) / max(8, min(len(skills), 14))
     score = min(1.0, coverage)
     yrs = years_required(text)
-    if yrs is not None and candidate_years and yrs > candidate_years:
-        score -= 0.1 * (yrs - candidate_years)
+    if yrs is not None and candidate_years and yrs > candidate_years + stretch_years:
+        score -= 0.1 * (yrs - candidate_years - stretch_years)
     reason = exclusion_reason(text)
     if reason is None and yrs is not None and yrs > max_years:
         reason = f"requires {yrs}+ years"
