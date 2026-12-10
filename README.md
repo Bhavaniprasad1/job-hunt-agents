@@ -4,16 +4,16 @@ Three agents that run a full-time job search for you, every day, and report into
 
 | Agent | What it does | Code | Docs |
 |---|---|---|---|
-| **Job Scout** | Reads company job boards (Greenhouse, Lever, Ashby), scores each posting against your skills, drops roles that cannot work for you (clearance, citizens only, no sponsorship, export control, contract only), and adds strong matches to the tracker | `jobhunt/agents/scout.py` | [docs/job-scout.md](docs/job-scout.md) |
-| **Applier** | Tailors your resume and writes a cover letter for each job, opens the application as a guest, fills every question from your saved answers, uploads the files and submits | `jobhunt/agents/applier.py` | [docs/applier.md](docs/applier.md) |
-| **Email agent** | Reads Gmail for confirmations, assessments, recruiter replies, interviews, rejections and bills due, updates each job's outcome and flags what needs you | `jobhunt/agents/email_agent.py` | [docs/email-agent.md](docs/email-agent.md) |
+| **Scout** | Reads company job boards (Greenhouse, Lever, Ashby), scores each posting against your skills, drops roles that cannot work for you (clearance, citizens only, no sponsorship, export control, contract only), and adds strong matches to the tracker | `jobhunt/agents/scout.py` | [docs/scout.md](docs/scout.md) |
+| **Artist** | Tailors your resume and writes a cover letter for each job, opens the application as a guest, fills every question from your saved answers, uploads the files and submits | `jobhunt/agents/artist.py` | [docs/artist.md](docs/artist.md) |
+| **Radar** | Reads Gmail for confirmations, assessments, recruiter replies, interviews, rejections and bills due, updates each job's outcome and flags what needs you | `jobhunt/agents/radar.py` | [docs/radar.md](docs/radar.md) |
 
 Anything an agent cannot do alone (a new portal account, a sign-in, a CAPTCHA, a question your answers don't cover) goes on the tracker's **Needs you** sheet with the link and the exact step. You clear it, tick **Done**, and the next round finishes the job. The agents never type passwords, never guess an answer and never send email.
 
 ## How it fits together
 
 ```
- config/candidate.toml ──► Job Scout ──► Applier ──► Email agent
+ config/candidate.toml ──► Scout ──► Artist ──► Radar
    (profile, skills,          │            │             │
     standard answers)         ▼            ▼             ▼
                       Job_Application_Tracker.xlsx  ◄────┘
@@ -44,7 +44,7 @@ cd job-hunt-agents
 ```
 No git? On GitHub click **Code → Download ZIP**, unzip it, and open a terminal in that folder.
 
-**3. Install the packages and the browser the Applier uses.**
+**3. Install the packages and the browser the Artist uses.**
 ```
 python -m pip install -r requirements.txt
 python -m playwright install chromium
@@ -70,7 +70,7 @@ python -m jobhunt email
 ```
 A browser window asks you to sign in once; the token is saved to `config/token.json` (git-ignored).
 
-**8. Sign in to portals once.** Run `python -m jobhunt apply --limit 1`. The Applier opens its own Chrome window with a saved profile; any portal you sign into there stays signed in for later runs.
+**8. Sign in to portals once.** Run `python -m jobhunt apply --limit 1`. The Artist opens its own Chrome window with a saved profile; any portal you sign into there stays signed in for later runs.
 
 **9. Schedule the daily runs (Windows).**
 ```
@@ -120,9 +120,9 @@ Stages: Found → Tailored → Ready to submit → Applied → Followed up → I
 
 ```
 jobhunt/
-  agents/scout.py         Job Scout
-  agents/applier.py       Applier (Playwright)
-  agents/email_agent.py   Email agent (Gmail API)
+  agents/scout.py         Scout
+  agents/artist.py       Artist (Playwright)
+  agents/radar.py   Radar (Gmail API)
   dashboard/app.py        Streamlit dashboard
   dashboard/data.py       dashboard numbers
   answers.py              maps form questions to your standard answers
@@ -153,6 +153,6 @@ Prefer not to run Python? `claude-mode/` holds the same three agents as a Claude
 
 - Never types passwords or solves CAPTCHAs; those go on **Needs you**.
 - Never guesses on work authorization, visa, salary or EEO questions; only your saved answers are used.
-- Never sends email; the Email agent reads only.
+- Never sends email; the Radar reads only.
 - Never invents experience; tailoring rewords and reorders what is in your master resume.
 - Workday and other account-only portals are not automated; they land on **Needs you**.

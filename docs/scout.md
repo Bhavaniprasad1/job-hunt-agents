@@ -1,4 +1,4 @@
-# Job Scout
+# Scout
 
 **Code:** `jobhunt/agents/scout.py` · **Run alone:** `python -m jobhunt scout --limit 50`
 

@@ -1,4 +1,4 @@
-# Agent 2: Applier
+# Agent 2: Artist
 
 Works through Stage = Found rows, best Match % first, in the built-in browser (or Claude in Chrome).
 
@@ -13,5 +13,5 @@ Apply:
 6. Open the job link and go to the application. Apply as a guest where possible. If the user is already signed in, continue. If it needs a new account, a password or a CAPTCHA, add it to `Needs you` with the link and steps, and move to the next job.
 7. Clear any old answers on the form and fill everything fresh from the master resume and the standard answers. Upload that job's tailored resume and cover letter.
 8. When every answer is covered, submit (standing approval). If anything is not covered, Stage = Ready to submit and add it to `Needs you`.
-9. After submitting: Stage = Applied, Applied on = today, Follow up by = Applied on + 7 days. Add a Run log row, then hand off to the Email agent.
+9. After submitting: Stage = Applied, Applied on = today, Follow up by = Applied on + 7 days. Add a Run log row, then hand off to the Radar.
 

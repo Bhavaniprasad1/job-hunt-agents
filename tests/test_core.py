@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from jobhunt.agents.email_agent import classify, process
+from jobhunt.agents.radar import classify, process
 from jobhunt.answers import answer_for
 from jobhunt.config import load_config
 from jobhunt.dashboard import data
@@ -68,7 +68,7 @@ def test_tracker_roundtrip_and_dashboard(cfg):
     assert t.has_job("https://x/1", "Acme", "AI Engineer")
     t.update_job(jid, Stage="Applied", **{"Applied on": dt.date.today()})
     t.needs_you(t.jobs()[0], "Sign in", "Login required")
-    t.log_run(dt.datetime.now(), "Applier", 1, "ok")
+    t.log_run(dt.datetime.now(), "Artist", 1, "ok")
     t.save()
     sheets = data.load(cfg.tracker_path)
     k = data.kpis(sheets["Applications"], sheets["Needs you"])

@@ -1,14 +1,14 @@
 ---
 name: job-hunt-agents
-description: Run the candidate's three job-hunt agents (Job Scout, Applier, Email agent) for full-time AI Engineer and Full Stack Python roles in the US, all reporting into the Job Application Tracker sheet.
+description: Run the candidate's three job-hunt agents (Scout, Artist, Radar) for full-time AI Engineer and Full Stack Python roles in the US, all reporting into the Job Application Tracker sheet.
 ---
 
 # Job hunt agents
 
-Three agents, one pipeline, one tracker: Job Scout finds jobs, Applier tailors and applies, Email agent watches Gmail and tracks outcomes. Run whichever agent the user names ("run the Scout", "start applying", "check my email"). With no name, run them in order.
+Three agents, one pipeline, one tracker: Scout finds jobs, Artist tailors and applies, Radar watches Gmail and tracks outcomes. Run whichever agent the user names ("run the Scout", "start applying", "check my email"). With no name, run them in order.
 
 Daily schedule (ET), target 50 excellent applications a day, never padded with weaker matches:
-- 7:00 to 9:00 AM: morning round. Scout, Applier, Email agent.
+- 7:00 to 9:00 AM: morning round. Scout, Artist, Radar.
 - 10:00 AM: ping the user with the `Needs you` list.
 - 12:00 to 3:00 PM: midday round. First pick up `Needs you` rows ticked Done, then new jobs.
 - 8:00 PM: ping the user with the evening `Needs you` list (mark these rows "Night" in Why).
@@ -29,10 +29,10 @@ Job Application Tracker, a Claude Sheet: {TRACKER_URL}
 - Stage values: Found, Tailored, Ready to submit, Applied, Followed up, Interview, Offer, Rejected, Skipped.
 - Append new rows under the last record and extend the Stage dropdown to them. Before adding a job, check columns B, C and I so the same posting is never added twice.
 - Sheet `Needs you`: every job that needs the user (mandatory account creation, sign-in, CAPTCHA, a form question the standard answers don't cover, an assessment). Columns: A Date, B Company, C Role, D Link (the exact page to open), E What to do (plain steps), F Why, G Done (checkbox, false when added). Must be complete by 10:00 AM ET. When the user ticks Done, the next run picks that job back up.
-- Sheet `Run log`: after every run add one row: Date, Agent (exactly "Job Scout", "Applier" or "Email agent"), Jobs handled (a number), Result, Needs from you. The `Agents` sheet counts runs and jobs from this log.
+- Sheet `Run log`: after every run add one row: Date, Agent (exactly "Scout", "Artist" or "Radar"), Jobs handled (a number), Result, Needs from you. The `Agents` sheet counts runs and jobs from this log.
 - Never clear or overwrite rows the user edited without asking.
 
-## Agent 1: Job Scout
+## Agent 1: Scout
 
 Goal: each run, find new full-time roles that are an excellent match (up to 50, or the number the user asks for).
 
@@ -42,9 +42,9 @@ Goal: each run, find new full-time roles that are an excellent match (up to 50, 
 4. Exclude: security clearance required, US citizen or green card only, "no sponsorship now or in future", ITAR or export-control "US person" roles (most SpaceX and defense roles), contract or C2C only, more than 8 years required.
 5. Match % = share of the posting's must-have skills found in the master resume, adjusted down for seniority gaps. Add only roles at 75% or higher. Put the top missing skill in Notes.
 6. Sponsorship notes: quote what the posting says about sponsorship or E-Verify, or write "Not stated".
-7. Write each job with Stage = Found and Date found = today, then a Run log row, then hand off to the Applier.
+7. Write each job with Stage = Found and Date found = today, then a Run log row, then hand off to the Artist.
 
-## Agent 2: Applier
+## Agent 2: Artist
 
 Works through Stage = Found rows, best Match % first, in the built-in browser (or Claude in Chrome).
 
@@ -59,9 +59,9 @@ Apply:
 6. Open the job link and go to the application. Apply as a guest where possible. If the user is already signed in, continue. If it needs a new account, a password or a CAPTCHA, add it to `Needs you` with the link and steps, and move to the next job.
 7. Clear any old answers on the form and fill everything fresh from the master resume and the standard answers. Upload that job's tailored resume and cover letter.
 8. When every answer is covered, submit (standing approval). If anything is not covered, Stage = Ready to submit and add it to `Needs you`.
-9. After submitting: Stage = Applied, Applied on = today, Follow up by = Applied on + 7 days. Add a Run log row, then hand off to the Email agent.
+9. After submitting: Stage = Applied, Applied on = today, Follow up by = Applied on + 7 days. Add a Run log row, then hand off to the Radar.
 
-## Agent 3: Email agent
+## Agent 3: Radar
 
 Needs the Gmail connector. If it is not connected, say so and stop.
 1. For each Applied row, find the confirmation email. If it asks for something (verify email, complete profile, extra questions), note it and handle what can be done without the user; flag the rest.

@@ -48,7 +48,7 @@ FORM = """<html><body><form>
 
 def test_fill_form_parks_unknown_questions(cfg, tmp_path):
     from playwright.sync_api import sync_playwright
-    from jobhunt.agents.applier import fill_form
+    from jobhunt.agents.artist import fill_form
 
     resume = tmp_path / "r.docx"; Document().save(resume)
     with sync_playwright() as p:

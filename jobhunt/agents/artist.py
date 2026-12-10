@@ -1,4 +1,4 @@
-"""Applier: tailors the resume and cover letter, then fills in and submits guest applications.
+"""Artist: tailors the resume and cover letter, then fills in and submits guest applications.
 
 Works on Greenhouse, Lever and Ashby application forms, which accept guest applications.
 Anything it cannot finish alone goes on the tracker's 'Needs you' sheet:

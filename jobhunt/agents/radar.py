@@ -1,4 +1,4 @@
-"""Email agent: reads Gmail and keeps the tracker's outcomes current.
+"""Radar: reads Gmail and keeps the tracker's outcomes current.
 
 Sorts each recent email into: confirmation, assessment, interview, recruiter reply,
 rejection, offer, or bill due. Updates the matching job and puts anything the

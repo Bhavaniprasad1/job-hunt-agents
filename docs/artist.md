@@ -1,6 +1,6 @@
-# Applier
+# Artist
 
-**Code:** `jobhunt/agents/applier.py`, with `documents.py` (tailoring) and `answers.py` (form answers) · **Run alone:** `python -m jobhunt apply --limit 10`
+**Code:** `jobhunt/agents/artist.py`, with `documents.py` (tailoring) and `answers.py` (form answers) · **Run alone:** `python -m jobhunt apply --limit 10`
 
 ## What it does
 
@@ -21,7 +21,7 @@ The job goes on **Needs you**, with the link and the step, when:
 
 | Situation | What you do |
 |---|---|
-| The portal needs a login or a new account | Sign in or create the account in the Applier's Chrome window, tick Done |
+| The portal needs a login or a new account | Sign in or create the account in the Artist's Chrome window, tick Done |
 | A CAPTCHA appears | Open the link, solve it, submit |
 | A required question isn't covered by your answers | Answer it; add the answer to `candidate.toml` if it will come up again; tick Done |
 | The submit didn't confirm | Check the form for errors and submit |

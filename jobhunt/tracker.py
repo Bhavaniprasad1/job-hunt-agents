@@ -34,9 +34,9 @@ SHEETS: dict[str, list[str]] = {
 }
 
 AGENTS = [
-    ("Job Scout", "Searches company job boards for full-time roles that strongly match the resume; skips clearance, citizen-only, no-sponsorship, export-control and contract roles.", "Nothing"),
-    ("Applier", "Tailors the resume, writes a cover letter, fills in the application as a guest and submits when every answer is covered.", "New accounts, sign-ins, CAPTCHAs, unanswered questions"),
-    ("Email agent", "Reads Gmail for confirmations, assessments, recruiter replies, interviews, rejections and bills due; updates outcomes.", "Sending email"),
+    ("Scout", "Searches company job boards for full-time roles that strongly match the resume; skips clearance, citizen-only, no-sponsorship, export-control and contract roles.", "Nothing"),
+    ("Artist", "Tailors the resume, writes a cover letter, fills in the application as a guest and submits when every answer is covered.", "New accounts, sign-ins, CAPTCHAs, unanswered questions"),
+    ("Radar", "Reads Gmail for confirmations, assessments, recruiter replies, interviews, rejections and bills due; updates outcomes.", "Sending email"),
 ]
 
 HEADER_FILL = PatternFill("solid", fgColor="F3F3F3")

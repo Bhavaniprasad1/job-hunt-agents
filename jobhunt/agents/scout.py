@@ -1,4 +1,4 @@
-"""Job Scout: reads company job boards directly and adds strong matches to the tracker.
+"""Scout: reads company job boards directly and adds strong matches to the tracker.
 
 Supported boards (all public, no login): Greenhouse, Lever, Ashby. Add companies in
 config/candidate.toml under [[search.boards]].

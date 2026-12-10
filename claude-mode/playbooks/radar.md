@@ -1,4 +1,4 @@
-# Agent 3: Email agent
+# Agent 3: Radar
 
 Needs the Gmail connector. If it is not connected, say so and stop.
 1. For each Applied row, find the confirmation email. If it asks for something (verify email, complete profile, extra questions), note it and handle what can be done without the user; flag the rest.

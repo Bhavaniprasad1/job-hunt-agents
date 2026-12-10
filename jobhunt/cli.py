@@ -55,27 +55,27 @@ def run_agent(name: str, fn, cfg, tracker: Tracker, **kw) -> dict:
 
 def cmd_scout(cfg, args):
     from .agents import scout
-    run_agent("Job Scout", scout.run, cfg, Tracker(cfg.tracker_path), limit=args.limit)
+    run_agent("Scout", scout.run, cfg, Tracker(cfg.tracker_path), limit=args.limit)
 
 
 def cmd_apply(cfg, args):
-    from .agents import applier
+    from .agents import artist
     deadline = dt.datetime.now() + dt.timedelta(minutes=args.minutes) if args.minutes else None
-    run_agent("Applier", applier.run, cfg, Tracker(cfg.tracker_path), limit=args.limit, deadline=deadline)
+    run_agent("Artist", artist.run, cfg, Tracker(cfg.tracker_path), limit=args.limit, deadline=deadline)
 
 
 def cmd_email(cfg, args):
-    from .agents import email_agent
-    run_agent("Email agent", email_agent.run, cfg, Tracker(cfg.tracker_path), days=args.days)
+    from .agents import radar
+    run_agent("Radar", radar.run, cfg, Tracker(cfg.tracker_path), days=args.days)
 
 
 def cmd_round(cfg, args):
-    from .agents import applier, email_agent, scout
+    from .agents import artist, radar, scout
     end = dt.datetime.now() + dt.timedelta(minutes=args.minutes)
     t = Tracker(cfg.tracker_path)
-    run_agent("Job Scout", scout.run, cfg, t)
-    run_agent("Applier", applier.run, cfg, t, deadline=end - dt.timedelta(minutes=10))
-    run_agent("Email agent", email_agent.run, cfg, t)
+    run_agent("Scout", scout.run, cfg, t)
+    run_agent("Artist", artist.run, cfg, t, deadline=end - dt.timedelta(minutes=10))
+    run_agent("Radar", radar.run, cfg, t)
 
 
 def cmd_check_in(cfg, args):

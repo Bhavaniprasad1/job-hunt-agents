@@ -1,4 +1,4 @@
-# Agent 1: Job Scout
+# Agent 1: Scout
 
 Goal: each run, find new full-time roles that are an excellent match (up to 50, or the number the user asks for).
 
@@ -8,5 +8,5 @@ Goal: each run, find new full-time roles that are an excellent match (up to 50, 
 4. Exclude: security clearance required, US citizen or green card only, "no sponsorship now or in future", ITAR or export-control "US person" roles (most SpaceX and defense roles), contract or C2C only, more than 8 years required.
 5. Match % = share of the posting's must-have skills found in the master resume, adjusted down for seniority gaps. Add only roles at 75% or higher. Put the top missing skill in Notes.
 6. Sponsorship notes: quote what the posting says about sponsorship or E-Verify, or write "Not stated".
-7. Write each job with Stage = Found and Date found = today, then a Run log row, then hand off to the Applier.
+7. Write each job with Stage = Found and Date found = today, then a Run log row, then hand off to the Artist.
 

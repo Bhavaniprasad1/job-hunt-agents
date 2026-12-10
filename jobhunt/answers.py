@@ -1,6 +1,6 @@
 """Map an application question to the candidate's standard answer.
 
-Returns None when the question is not covered, so the Applier parks the job on
+Returns None when the question is not covered, so the Artist parks the job on
 'Needs you' instead of guessing.
 """
 from __future__ import annotations

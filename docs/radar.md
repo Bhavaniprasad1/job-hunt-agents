@@ -1,6 +1,6 @@
-# Email agent
+# Radar
 
-**Code:** `jobhunt/agents/email_agent.py` · **Run alone:** `python -m jobhunt email --days 2`
+**Code:** `jobhunt/agents/radar.py` · **Run alone:** `python -m jobhunt email --days 2`
 
 ## What it does
 

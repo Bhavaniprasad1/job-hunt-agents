@@ -6,6 +6,6 @@ Job Application Tracker, a Claude Sheet: {TRACKER_URL}
 - Stage values: Found, Tailored, Ready to submit, Applied, Followed up, Interview, Offer, Rejected, Skipped.
 - Append new rows under the last record and extend the Stage dropdown to them. Before adding a job, check columns B, C and I so the same posting is never added twice.
 - Sheet `Needs you`: every job that needs the user (mandatory account creation, sign-in, CAPTCHA, a form question the standard answers don't cover, an assessment). Columns: A Date, B Company, C Role, D Link (the exact page to open), E What to do (plain steps), F Why, G Done (checkbox, false when added). Must be complete by 10:00 AM ET. When the user ticks Done, the next run picks that job back up.
-- Sheet `Run log`: after every run add one row: Date, Agent (exactly "Job Scout", "Applier" or "Email agent"), Jobs handled (a number), Result, Needs from you. The `Agents` sheet counts runs and jobs from this log.
+- Sheet `Run log`: after every run add one row: Date, Agent (exactly "Scout", "Artist" or "Radar"), Jobs handled (a number), Result, Needs from you. The `Agents` sheet counts runs and jobs from this log.
 - Never clear or overwrite rows the user edited without asking.
 
