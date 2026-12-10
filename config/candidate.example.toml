@@ -30,8 +30,9 @@ daily_target = 50
 max_years_required = 8
 country = "United States"
 
-# No company list is needed: Scout searches every target title across the US through
-# JSearch and Adzuna (set JSEARCH_API_KEY, ADZUNA_APP_ID, ADZUNA_APP_KEY) and learns each
+# No company list is needed: Scout searches every target title across the US on LinkedIn,
+# Indeed, ZipRecruiter, Glassdoor and Google Jobs (JobSpy, no keys; JSearch and Adzuna too if
+# JSEARCH_API_KEY / ADZUNA_APP_ID / ADZUNA_APP_KEY are set) and learns each
 # company career site it finds (Workday, Greenhouse, Lever, Ashby) on its own.
 #
 # Optional: career sites you want checked on every run anyway.

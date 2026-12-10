@@ -1,7 +1,8 @@
 """Scout: finds full-time roles across the whole US that strongly match the candidate.
 
 No company list is needed. Each run:
-  1. Searches by role (every target title) through JSearch (Google for Jobs) and Adzuna.
+  1. Searches by role (every target title) across LinkedIn, Indeed, ZipRecruiter, Glassdoor and
+     Google Jobs with the open-source JobSpy library (no keys), plus JSearch and Adzuna if keys are set.
   2. Learns every company career site those results point to (Workday, Greenhouse, Lever,
      Ashby) and saves it, so the company list grows by itself.
   3. Reads every known career site directly, including Workday sites such as Walmart and CVS.
@@ -63,10 +64,11 @@ def gather(cfg: Config, registry: SiteRegistry, errors: list[str]) -> list[Posti
     for b in cfg.boards:  # optional extra sites from the config
         registry.add(Site(b.platform.lower(), b.board, host=getattr(b, "host", ""), company=b.company))
     for title in titles:
-        for search in (sources.jsearch, sources.adzuna):
+        for search in (sources.jobspy, sources.jsearch, sources.adzuna):
             try:
                 results = search(title, max_age)
-            except requests.RequestException as e:
+            except Exception as e:  # noqa: BLE001  scrapers fail in many ways; keep going
+                log.warning("%s '%s' failed: %s", search.__name__, title, e)
                 errors.append(f"{search.__name__} '{title}': {e}")
                 continue
             for p in results:

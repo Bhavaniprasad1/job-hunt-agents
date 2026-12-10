@@ -56,7 +56,8 @@ def test_scout_searches_by_role_and_learns_sites(cfg, monkeypatch):
         calls["jsearch"] += 1
         return search_hits if calls["jsearch"] == 1 else []
 
-    monkeypatch.setattr(sources, "jsearch", fake_jsearch)
+    monkeypatch.setattr(sources, "jobspy", fake_jsearch)
+    monkeypatch.setattr(sources, "jsearch", lambda title, age: [])
     monkeypatch.setattr(sources, "adzuna", lambda title, age: [])
     monkeypatch.setattr(sources, "read_site", lambda site, titles: workday_hits if site.platform == "workday" else [])
     t = Tracker(cfg.tracker_path)
@@ -89,6 +90,29 @@ def test_workday_reader(monkeypatch):
     site = Site("workday", "walmart/WalmartExternal", host="walmart.wd5.myworkdayjobs.com", company="Walmart")
     jobs = sources.workday(site, ["AI Engineer", "Python Developer"])
     assert len(jobs) == 1 and jobs[0].company == "Walmart" and "Python" in jobs[0].description and jobs[0].full_time
+
+
+def test_jobspy_parsing(monkeypatch):
+    import sys, types
+    import pandas as pd
+    rows = [
+        {"site": "linkedin", "title": "AI Engineer", "company": "Walmart", "location": "Bentonville, AR",
+         "job_url": "https://www.linkedin.com/jobs/view/1",
+         "job_url_direct": "https://walmart.wd5.myworkdayjobs.com/WalmartExternal/job/AI_R-1",
+         "description": "Python LLM", "job_type": "fulltime", "date_posted": TODAY, "is_remote": False,
+         "min_amount": 100000.0, "max_amount": 120000.0, "interval": "yearly"},
+        {"site": "indeed", "title": "Python Developer", "company": "Acme", "location": "Remote",
+         "job_url": "https://www.indeed.com/viewjob?jk=2", "job_url_direct": float("nan"),
+         "description": "Django", "job_type": "contract", "date_posted": float("nan"), "is_remote": True,
+         "min_amount": float("nan"), "max_amount": float("nan"), "interval": None},
+    ]
+    fake = types.ModuleType("jobspy")
+    fake.scrape_jobs = lambda **kw: pd.DataFrame(rows)
+    monkeypatch.setitem(sys.modules, "jobspy", fake)
+    jobs = sources.jobspy("AI Engineer")
+    assert jobs[0].platform == "workday" and jobs[0].url.startswith("https://walmart")
+    assert "$100,000 - $120,000" in jobs[0].description and jobs[0].source == "jobspy/linkedin"
+    assert jobs[1].url.startswith("https://www.indeed.com") and not jobs[1].full_time and jobs[1].work_mode == "Remote"
 
 
 def test_jsearch_without_key_returns_nothing(monkeypatch):

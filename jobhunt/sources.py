@@ -1,6 +1,9 @@
 """Where Scout finds jobs.
 
 Search by role across the whole US (no company list needed):
+  - JobSpy   (open source, no keys: LinkedIn, Indeed, ZipRecruiter, Glassdoor, Google Jobs)
+             pip install python-jobspy
+  Optional, if keys are set:
   - JSearch  (Google for Jobs: LinkedIn, Indeed, ZipRecruiter, Glassdoor, company career pages)
              key: JSEARCH_API_KEY  (RapidAPI, free plan)
   - Adzuna   (job search engine aggregating thousands of sites)
@@ -125,6 +128,49 @@ class SiteRegistry:
 
 
 # ---------------------------------------------------------------- search by role
+
+JOBSPY_SITES = ["indeed", "linkedin", "zip_recruiter", "glassdoor", "google"]
+
+
+def jobspy(title: str, max_age_days: int = 30, results: int = 50, sites: list[str] | None = None) -> list[Posting]:
+    """Search LinkedIn, Indeed, ZipRecruiter, Glassdoor and Google Jobs at once with the open-source
+    JobSpy library (pip install python-jobspy). No API keys."""
+    try:
+        from jobspy import scrape_jobs
+    except ImportError:
+        log.warning("JobSpy not installed: pip install python-jobspy")
+        return []
+    df = scrape_jobs(
+        site_name=sites or JOBSPY_SITES,
+        search_term=title,
+        google_search_term=f"{title} jobs in United States since last month",
+        location="United States",
+        country_indeed="USA",
+        results_wanted=results,
+        hours_old=max_age_days * 24,
+        linkedin_fetch_description=True,
+        verbose=0,
+    )
+    out = []
+    for r in df.to_dict("records"):
+        def val(k):
+            v = r.get(k)
+            return None if v is None or (isinstance(v, float) and v != v) else v
+        url = val("job_url_direct") or val("job_url") or ""
+        pay = ""
+        if val("min_amount") and val("max_amount"):
+            pay = f"\nSalary: ${int(val('min_amount')):,} - ${int(val('max_amount')):,} {val('interval') or ''}"
+        job_type = str(val("job_type") or "fulltime").lower()
+        posted = val("date_posted")
+        site = site_from_url(url)
+        out.append(Posting(
+            str(val("company") or ""), str(val("title") or ""), str(val("location") or ""), url,
+            str(val("description") or "") + pay, site.platform if site else "other",
+            posted if isinstance(posted, dt.date) else iso_date(posted),
+            full_time=("full" in job_type or job_type in ("", "none")),
+            work_mode="Remote" if val("is_remote") else "", source=f"jobspy/{val('site') or ''}"))
+    return out
+
 
 def jsearch(title: str, max_age_days: int = 30, pages: int = 1) -> list[Posting]:
     key = os.environ.get("JSEARCH_API_KEY")

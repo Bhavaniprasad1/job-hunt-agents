@@ -4,7 +4,7 @@ Three agents that run a full-time job search for you, every day, and report into
 
 | Agent | What it does | Code | Docs |
 |---|---|---|---|
-| **Scout** | Searches the whole US by role (JSearch / Google for Jobs and Adzuna), learns each company's career site (Workday, Greenhouse, Lever, Ashby) on its own, scores each posting against your skills, drops roles that cannot work for you (clearance, citizens only, no sponsorship, export control, contract only), and adds strong matches to the tracker | `jobhunt/agents/scout.py` | [docs/scout.md](docs/scout.md) |
+| **Scout** | Searches the whole US by role on LinkedIn, Indeed, ZipRecruiter, Glassdoor and Google Jobs (open-source JobSpy, no keys), learns each company's career site (Workday, Greenhouse, Lever, Ashby) on its own, scores each posting against your skills, drops roles that cannot work for you (clearance, citizens only, no sponsorship, export control, contract only), and adds strong matches to the tracker | `jobhunt/agents/scout.py` | [docs/scout.md](docs/scout.md) |
 | **Artist** | Tailors your resume and writes a cover letter for each job, opens the application as a guest, fills every question from your saved answers, uploads the files and submits | `jobhunt/agents/artist.py` | [docs/artist.md](docs/artist.md) |
 | **Radar** | Reads Gmail for confirmations, assessments, recruiter replies, interviews, rejections and bills due, updates each job's outcome and flags what needs you | `jobhunt/agents/radar.py` | [docs/radar.md](docs/radar.md) |
 
@@ -58,12 +58,7 @@ setx ANTHROPIC_API_KEY "sk-ant-..."        (Windows, then open a new terminal)
 export ANTHROPIC_API_KEY="sk-ant-..."      (Mac / Linux)
 ```
 
-**6. Add the job search keys** (free plans) so Scout can search the whole US by role. Steps in [docs/scout.md](docs/scout.md#api-keys-free-plans).
-```
-setx JSEARCH_API_KEY "..."
-setx ADZUNA_APP_ID "..."
-setx ADZUNA_APP_KEY "..."
-```
+**6. Optional: extra job search keys.** Scout works with no keys. For even wider coverage, add free JSearch and Adzuna keys: steps in [docs/scout.md](docs/scout.md#optional-api-keys).
 
 **7. Create the work folder and tracker.**
 ```
@@ -133,7 +128,7 @@ jobhunt/
   dashboard/app.py        Streamlit dashboard
   dashboard/data.py       dashboard numbers
   answers.py              maps form questions to your standard answers
-  sources.py              job search by role, career sites (Workday, Greenhouse, Lever, Ashby), site discovery
+  sources.py              job search by role (JobSpy, JSearch, Adzuna), career sites (Workday, Greenhouse, Lever, Ashby), site discovery
   matching.py             scoring, exclusion filters, salary rule
   documents.py            tailored resume and cover letter (Claude API)
   tracker.py              Excel tracker
